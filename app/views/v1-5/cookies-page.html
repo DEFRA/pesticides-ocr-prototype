@@ -1,0 +1,34 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% set pageName = "Do you want to accept analytics cookies?" %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <p class="govuk-body">Cookies</p>
+    <p class="govuk-body">Essential cookies we use</p>
+    <p class="govuk-body">Name</p>
+    <p class="govuk-body">Purpose</p>
+    <p class="govuk-body">Expires</p>
+    <p class="govuk-body">cookies_policy</p>
+    <p class="govuk-body">Saves your cookie consent settings</p>
+    <p class="govuk-body">1 year</p>
+    <p class="govuk-body">_ga</p>
+    <p class="govuk-body">Helps us count how many people visit 'get air pollution data' by telling us if you’ve visited before</p>
+    <p class="govuk-body">2 years</p>
+    <p class="govuk-body">_ga_PQP5766L23</p>
+    <p class="govuk-body">Used to reduce the number of requests</p>
+    <p class="govuk-body">2 years</p>
+    <p class="govuk-body">session_cookie</p>
+    <p class="govuk-body">Application related data is managed in this cookie. It's required for the application to work</p>
+    <p class="govuk-body">2 years</p>
+    <form method="post" action="{{ basePath }}/cookies-page" novalidate>
+      {{ govukRadios({ name: "cookies-page", idPrefix: "cookies-page", fieldset: { legend: { text: "Do you want to accept analytics cookies?", isPageHeading: true, classes: "govuk-fieldset__legend--l" } }, items: [{ value: "Yes", text: "Yes", checked: data["cookies-page"] == "Yes" }, { value: "No", text: "No", checked: data["cookies-page"] == "No" }, { value: "None of the above", text: "None of the above", checked: data["cookies-page"] == "None of the above" }], errorMessage: { text: errors["cookies-page"] } if errors["cookies-page"] }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+  </div>
+</div>
+{% endblock %}

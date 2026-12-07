@@ -1,0 +1,23 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% set pageName = "Building name or number (optional)" %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <h1 class="govuk-heading-l">Building name or number (optional)</h1>
+    <p class="govuk-body">Where is the location that the PPPs are stored?</p>
+    <p class="govuk-body">If PPPs are stored at a location without its own postcode, use the nearest associated postcode. You'll be able to enter the address details manually if needed.</p>
+    {{ govukButton({ text: "Find an address", href: basePath + "/pro-store-own-other-address-result-2" }) }}
+    <p class="govuk-body">or <a class="govuk-link" href="#">enter an address manually</a></p>
+    <form method="post" action="{{ basePath }}/pro-store-own-other-address-search-2" novalidate>
+      {{ govukInput({ id: "pro-store-own-other-address-search-2-postcode", name: "pro-store-own-other-address-search-2-postcode", label: { text: "Postcode" }, value: data["pro-store-own-other-address-search-2-postcode"], errorMessage: { text: errors["pro-store-own-other-address-search-2-postcode"] } if errors["pro-store-own-other-address-search-2-postcode"] }) }}
+      {{ govukInput({ id: "pro-store-own-other-address-search-2-building-name-or-number-optional", name: "pro-store-own-other-address-search-2-building-name-or-number-optional", label: { text: "Building name or number (optional)" }, value: data["pro-store-own-other-address-search-2-building-name-or-number-optional"], errorMessage: { text: errors["pro-store-own-other-address-search-2-building-name-or-number-optional"] } if errors["pro-store-own-other-address-search-2-building-name-or-number-optional"] }) }}
+      {{ govukButton({ text: "Find an address" }) }}
+    </form>
+  </div>
+</div>
+{% endblock %}

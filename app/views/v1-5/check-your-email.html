@@ -1,0 +1,43 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% set pageName = "Check your email" %}
+{% set backLink = basePath + "/contact-details" %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">Check your email</h1>
+    <p class="govuk-body">We’ve sent an email to <strong>{{ data["contact-email"] }}</strong> containing a verification link.</p>
+    <p class="govuk-body">The link works once and expires in 15 minutes.</p>
+    {% set notReceived %}
+      <p class="govuk-body">It can take a few minutes for the email to arrive.</p>
+      <p class="govuk-body">If you have not received the email after 10 minutes:</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>check your spam or junk folder</li>
+        <li>check that the email address shown is correct</li>
+      </ul>
+      <p class="govuk-body">You can <a class="govuk-link" href="{{ basePath }}/new-verification-link">request a new verification link</a>.</p>
+    {% endset %}
+    {{ govukDetails({ summaryText: "Not received an email?", html: notReceived }) }}
+    {{ govukButton({ text: "Continue", href: basePath + "/email-not-verified-yet" }) }}
+  </div>
+</div>
+{% endblock %}
+
+{# Notify can't send the verification email in research, so the footer
+offers the link the email would contain. #}
+{% block footer %}
+  {% from "govuk/components/footer/macro.njk" import govukFooter %}
+  {{ govukFooter({
+    meta: {
+      items: [
+        { href: basePath + "/confirm-email", text: "Email verification link" },
+        { href: basePath + "/verifcation-expired-link", text: "Expired link" },
+        { href: basePath + "/verifcation-link-used", text: "Used link" },
+        { href: "/manage-prototype/clear-data", text: "Clear data" }
+      ],
+      visuallyHiddenTitle: "Footer links"
+    }
+  }) }}
+{% endblock %}

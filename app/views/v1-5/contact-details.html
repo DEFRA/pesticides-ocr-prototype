@@ -1,0 +1,26 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% set pageName = "Who should we contact about your PPP activities?" %}
+{% set backLink = returnBackLink or (basePath + "/register-or-update") %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <h1 class="govuk-heading-l">Who should we contact about your PPP activities?</h1>
+    <p class="govuk-body">We may need to contact someone about your organisation's PPP activities. This should be a person with knowledge of these activities.</p>
+    <form method="post" action="{{ basePath }}/contact-details" novalidate>
+      {{ govukInput({ label: { text: "Contact name" }, id: "contact-name", name: "contact-name", autocomplete: "name", spellcheck: false, value: data["contact-name"], errorMessage: { text: errors["contact-name"] } if errors["contact-name"] }) }}
+      {{ govukInput({ label: { text: "Job title or role (optional)" }, hint: { text: "If you have more than one role, enter the main one relating to your PPP activities" }, id: "contact-job-title", name: "contact-job-title", autocomplete: "organization-title", value: data["contact-job-title"] }) }}
+      {{ govukInput({ label: { text: "Telephone number" }, id: "contact-telephone", name: "contact-telephone", type: "tel", autocomplete: "tel", classes: "govuk-input--width-20", value: data["contact-telephone"], errorMessage: { text: errors["contact-telephone"] } if errors["contact-telephone"] }) }}
+      {{ govukInput({ label: { text: "Email address" }, id: "contact-email", name: "contact-email", type: "email", autocomplete: "email", spellcheck: false, value: data["contact-email"], errorMessage: { text: errors["contact-email"] } if errors["contact-email"] }) }}
+      {{ govukInsetText({ text: "You must update these contact details if they change in the future." }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+  </div>
+</div>
+{% endblock %}

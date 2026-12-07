@@ -1,0 +1,15 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% set pageName = "Additional storage addresses" %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <h1 class="govuk-heading-l">Additional storage addresses</h1>
+    <p class="govuk-body"><a class="govuk-link" href="#">Do you want to add another address?</a></p>
+    {{ govukButton({ text: "Continue", href: basePath + "/ppp-quantity-bands" }) }}
+  </div>
+</div>
+{% endblock %}

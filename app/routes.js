@@ -22,6 +22,7 @@ require('./routes/v1-2')(router)
 require('./routes/v1-3')(router)
 require('./routes/v1-3-1')(router)
 require('./routes/v1-4')(router)
+require('./routes/v1-5')(router)
 
 // Safety net for stray/old URLs.
 //

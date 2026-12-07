@@ -1,0 +1,18 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% set pageName = "Where are the PPPs stored?" %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    
+    <form method="post" action="{{ basePath }}/pro-storing-we-own" novalidate>
+      {{ govukCheckboxes({ name: "pro-storing-we-own", idPrefix: "pro-storing-we-own", fieldset: { legend: { text: "Where are the PPPs stored?", isPageHeading: true, classes: "govuk-fieldset__legend--l" } }, hint: { text: "Select all that apply" }, items: [{ value: "At  {main business address line 1}", text: "At  {main business address line 1}", checked: "At  {main business address line 1}" in (data["pro-storing-we-own"] or []) }, { value: "Another address", text: "Another address", checked: "Another address" in (data["pro-storing-we-own"] or []) }], errorMessage: { text: errors["pro-storing-we-own"] } if errors["pro-storing-we-own"] }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+  </div>
+</div>
+{% endblock %}

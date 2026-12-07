@@ -1,0 +1,16 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% set pageName = "You’ve requested too many verification links" %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <h1 class="govuk-heading-l">You’ve requested too many verification links</h1>
+    <p class="govuk-body">There have been too many requests for a verification link. You will need to wait 5 minutes before requesting a new link.</p>
+    {{ govukInsetText({ html: "You can request a new link after 3:23pm" }) }}
+  </div>
+</div>
+{% endblock %}

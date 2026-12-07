@@ -1,0 +1,12 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% set page = "agri-subsectors" %}
+{% set pageName = "Agri subsectors" %}
+{% set backLink = returnBackLink or pathBackLink or (basePath + "/sector") %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <p class="govuk-body">Which agricultural sectors do you apply PPPs in?</p>
+  </div>
+</div>
+{% endblock %}
