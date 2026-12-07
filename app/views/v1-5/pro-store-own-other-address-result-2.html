@@ -1,0 +1,18 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% set pageName = "Where is the location that the PPPs are stored?" %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <h1 class="govuk-heading-l">Where is the location that the PPPs are stored?</h1>
+    <p class="govuk-body">1 address found for PF1 1FT and Highfield Farm. Search again</p>
+    {{ govukInsetText({ html: "Highfield Farm, Farm Town, PF1 1FT" }) }}
+    {{ govukButton({ text: "Use this address", href: basePath + "/store-addanother-address" }) }}
+    <p class="govuk-body">or <a class="govuk-link" href="#">enter an address manually</a></p>
+  </div>
+</div>
+{% endblock %}

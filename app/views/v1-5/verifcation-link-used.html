@@ -1,0 +1,15 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% set pageName = "The verification link has already been used" %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <h1 class="govuk-heading-l">The verification link has already been used</h1>
+    <p class="govuk-body">Your email could not be verified as the link has expired. Links work once and expire 15 minutes after being sent.</p>
+    {{ govukButton({ text: "Request a new verification link", href: basePath + "/new-verification-link" }) }}
+  </div>
+</div>
+{% endblock %}

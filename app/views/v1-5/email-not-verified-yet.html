@@ -1,0 +1,17 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% set pageName = "We haven’t verified your email address yet" %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <h1 class="govuk-heading-l">We haven’t verified your email address yet</h1>
+    <p class="govuk-body">Check your email and select the verification link.</p>
+    {{ govukDetails({ summaryText: "Not received an email?", html: "<p class=\"govuk-body\">It can take a few minutes for the email to arrive.  If you have not received the email after 10 minutes:<br>check your spam or junk folder<br>check that the email address shown is correct<br>You can <a class=\"govuk-link\" href=\"" + basePath + "/new-verification-link\">request a new verification link</a>.</p>" }) }}
+    {{ govukButton({ text: "Continue", href: basePath + "/check-your-email" }) }}
+  </div>
+</div>
+{% endblock %}

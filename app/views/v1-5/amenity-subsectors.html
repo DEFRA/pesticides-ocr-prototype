@@ -1,0 +1,14 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% set page = "amenity-subsectors" %}
+{% set name = "amenity-subsector" %}
+{% set heading = "Gardens and Lawncare" %}
+{% set pageName = heading %}
+{% set hint = "Select all that apply" %}
+{% set otherHint = "Describe your main type of work in a few words" %}
+{% set items = [{ value: "Gardens and Lawncare" }, { value: "Infrastructure and Transport" }, { value: "Site and Property Maintenance" }, { value: "Sports and Public Amenity land" }] %}
+{% set backLink = returnBackLink or pathBackLink or (basePath + "/sector") %}
+{% block content %}
+<p class="govuk-body">What amenity  sectors do you apply PPPs in?</p>
+{% include "v1-5/includes/checkbox-page.html" %}
+{% endblock %}

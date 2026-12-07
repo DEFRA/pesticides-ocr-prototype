@@ -1,0 +1,24 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% set pageName = "Email address" %}
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <h1 class="govuk-heading-l">Email address</h1>
+    <p class="govuk-body">Who stores PPPs on your behalf?</p>
+    <p class="govuk-body">We may need to contact the person or organisation that stores the PPPs. Give the details of someone who knows about how they are stored.</p>
+    <form method="post" action="{{ basePath }}/pro-store-third-party-contact" novalidate>
+      {{ govukInput({ id: "pro-store-third-party-contact-contact-name", name: "pro-store-third-party-contact-contact-name", label: { text: "Contact name" }, value: data["pro-store-third-party-contact-contact-name"], errorMessage: { text: errors["pro-store-third-party-contact-contact-name"] } if errors["pro-store-third-party-contact-contact-name"] }) }}
+      {{ govukInput({ id: "pro-store-third-party-contact-business-name", name: "pro-store-third-party-contact-business-name", label: { text: "Business name" }, value: data["pro-store-third-party-contact-business-name"], errorMessage: { text: errors["pro-store-third-party-contact-business-name"] } if errors["pro-store-third-party-contact-business-name"] }) }}
+      {{ govukInput({ id: "pro-store-third-party-contact-job-title-or-role-optional", name: "pro-store-third-party-contact-job-title-or-role-optional", label: { text: "Job title or role (optional)" }, hint: { text: "If you have more than one role, enter the main one relating to your PPP activities" }, value: data["pro-store-third-party-contact-job-title-or-role-optional"], errorMessage: { text: errors["pro-store-third-party-contact-job-title-or-role-optional"] } if errors["pro-store-third-party-contact-job-title-or-role-optional"] }) }}
+      {{ govukInput({ id: "pro-store-third-party-contact-telephone-number", name: "pro-store-third-party-contact-telephone-number", label: { text: "Telephone number" }, value: data["pro-store-third-party-contact-telephone-number"], errorMessage: { text: errors["pro-store-third-party-contact-telephone-number"] } if errors["pro-store-third-party-contact-telephone-number"] }) }}
+      {{ govukInput({ id: "pro-store-third-party-contact-email-address", name: "pro-store-third-party-contact-email-address", label: { text: "Email address" }, value: data["pro-store-third-party-contact-email-address"], errorMessage: { text: errors["pro-store-third-party-contact-email-address"] } if errors["pro-store-third-party-contact-email-address"] }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+  </div>
+</div>
+{% endblock %}

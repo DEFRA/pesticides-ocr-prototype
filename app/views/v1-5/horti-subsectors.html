@@ -1,0 +1,12 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% set page = "horti-subsectors" %}
+{% set name = "horti-subsector" %}
+{% set pageName = "Edible protected crops" %}
+{% set hint = "Select all that apply" %}
+{% set items = [{ value: "Orchards" }, { value: "Ornamental Plants" }, { value: "Soft Fruits – Outdoor and Protected" }, { value: "Viticulture" }] %}
+{% set backLink = returnBackLink or pathBackLink or (basePath + "/sector") %}
+{% block content %}
+<p class="govuk-body">What horticultural  sectors do you apply PPPs in?</p>
+{% include "v1-5/includes/checkbox-page.html" %}
+{% endblock %}

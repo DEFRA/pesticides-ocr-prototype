@@ -1,0 +1,30 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% set pageName = "Check your details" %}
+{% set backLink = cyaBack %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">Check your details</h1>
+
+    <h2 class="govuk-heading-m">Business details</h2>
+    {% set rows = businessRows %}{% include "v1-5/includes/summary-rows.html" %}
+
+    <h2 class="govuk-heading-m">PPP activity details</h2>
+    {% if usingRows %}
+      {% if bothActivities %}<h3 class="govuk-heading-s">Users of professional PPPs</h3>{% endif %}
+      {% set rows = usingRows %}{% include "v1-5/includes/summary-rows.html" %}
+    {% endif %}
+    {% if sellingRows %}
+      {% if bothActivities %}<h3 class="govuk-heading-s">Seller of amateur plant protection products</h3>{% endif %}
+      {% set rows = sellingRows %}{% include "v1-5/includes/summary-rows.html" %}
+    {% endif %}
+
+    <form method="post" action="{{ basePath }}/check-answers" novalidate>
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+  </div>
+</div>
+{% endblock %}

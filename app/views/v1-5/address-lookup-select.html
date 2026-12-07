@@ -1,0 +1,31 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% set pageName = "Select an address" %}
+{% set backLink = basePath + "/address-lookup" %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <p class="govuk-body">{{ data[lookup.resultsKey] | length }} addresses found for {{ data[lookup.searchFields.postcode] }}. <a class="govuk-link" href="{{ basePath }}/{{ lookup.search }}">Search again</a></p>
+    <form method="post" action="{{ basePath }}/address-lookup-select" novalidate>
+      {% set addressOptions = [{ value: "", text: "" }] %}
+      {% for address in data[lookup.resultsKey] %}
+        {% set addressOptions = (addressOptions.push({ value: address.uprn, text: address.lines | join(", ") + ", " + address.town + ", " + address.postcode }), addressOptions) %}
+      {% endfor %}
+      {{ govukSelect({
+        id: lookup.choiceField,
+        name: lookup.choiceField,
+        label: { text: "Select an address" },
+        items: addressOptions,
+        value: data[lookup.choiceField],
+        errorMessage: { text: errors[lookup.choiceField] } if errors[lookup.choiceField]
+      }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+  </div>
+</div>
+{% endblock %}

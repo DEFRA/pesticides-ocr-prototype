@@ -1,0 +1,34 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% set pageName = "Using PPPs as part of your work" %}
+{% set backLink = returnBackLink or (basePath + "/address-lookup") %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <p class="govuk-body">Which activities does your organisation carry out?</p>
+    <form method="post" action="{{ basePath }}/activities" novalidate>
+      {# Unticking every box sends nothing, so this clears the answer. #}
+      <input type="hidden" name="activities" value="_unchecked">
+      {{ govukCheckboxes({
+        name: "activities",
+        fieldset: { legend: { text: "Using PPPs as part of your work", isPageHeading: true, classes: "govuk-fieldset__legend--l" } },
+        hint: { html: '<p class="govuk-body">These activities must be carried out in Great Britain (England, Scotland or Wales).</p>Select all that apply.' },
+        errorMessage: { text: errors["activities"] } if errors["activities"],
+        items: [
+          { value: "using", text: "Using PPPs as part of your work", checked: checked("activities", "using") },
+          { value: "selling", text: "Seller of amateur plant protection products", checked: checked("activities", "selling") },
+          { value: "importing", text: "Importing PPPs", checked: checked("activities", "importing") },
+          { value: "processing", text: "Processing PPPs", checked: checked("activities", "processing") }
+        ]
+      }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+    <p class="govuk-body"><a class="govuk-link" href="{{ basePath }}/not-eligible">I only use plant protection products (PPPs) in my own home or garden</a></p>
+  </div>
+</div>
+{% endblock %}
