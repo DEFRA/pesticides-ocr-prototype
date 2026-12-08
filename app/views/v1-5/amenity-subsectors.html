@@ -2,13 +2,16 @@
 {% set basePath = "/v1-5" %}
 {% set page = "amenity-subsectors" %}
 {% set name = "amenity-subsector" %}
-{% set heading = "Gardens and Lawncare" %}
+{% set heading = "What amenity sectors do you apply PPPs in?" %}
 {% set pageName = heading %}
 {% set hint = "Select all that apply" %}
-{% set otherHint = "Describe your main type of work in a few words" %}
-{% set items = [{ value: "Gardens and Lawncare" }, { value: "Infrastructure and Transport" }, { value: "Site and Property Maintenance" }, { value: "Sports and Public Amenity land" }] %}
+{% set otherLabel = "Another amenity sector" %}
+{% set otherHint = "Other sectors you apply PPPs in not listed above" %}
+{% set items = [
+  { value: "Gardens and Lawncare", hint: "For example domestic lawns, private gardens, communal residential grounds, lawn treatment services" },
+  { value: "Infrastructure and Transport", hint: "For example road verges, highways, railways, airports, utilities infrastructure such as electricity substations, pipelines, reservoirs and drainage assets, canals, flood-defence assets, water treatment facilities, invasive species management" },
+  { value: "Site and Property Maintenance", hint: "For example social and managed housing, care homes, residential estates, education, commercial, industrial, healthcare, campsites, invasive species management." },
+  { value: "Sports and Public Amenity land", hint: "For example sports turf, sports grounds, golf courses, bowling greens, parks, playgrounds, public open spaces, country parks, cemeteries, invasive species management." }
+] %}
 {% set backLink = returnBackLink or pathBackLink or (basePath + "/sector") %}
-{% block content %}
-<p class="govuk-body">What amenity  sectors do you apply PPPs in?</p>
-{% include "v1-5/includes/checkbox-page.html" %}
-{% endblock %}
+{% block content %}{% include "v1-5/includes/checkbox-page.html" %}{% endblock %}

@@ -1,5 +1,6 @@
 {# A "Select all that apply" page with an Other box: set name, heading, hint,
-items (value, text, hint) and otherHint before including it. #}
+items (value, hint), otherLabel and otherHint before including it. An optional
+intro is shown as body text between the heading and the hint. #}
 {% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
 {% from "govuk/components/textarea/macro.njk" import govukTextarea %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
@@ -17,11 +18,11 @@ items (value, text, hint) and otherHint before including it. #}
       {{ govukCheckboxes({
         name: name,
         fieldset: { legend: { text: heading, isPageHeading: true, classes: "govuk-fieldset__legend--l" } },
-        hint: { text: hint },
+        hint: { html: ('<p class="govuk-body">' + intro + '</p>' if intro) + hint },
         errorMessage: { text: errors[name] } if errors[name],
         items: checkboxItems
       }) }}
-      {{ govukTextarea({ label: { text: "Other", classes: "govuk-label--s" }, hint: { text: otherHint }, id: name + "-other", name: name + "-other", rows: 3, value: data[name + "-other"] }) }}
+      {{ govukTextarea({ label: { text: otherLabel or "Other", classes: "govuk-label--s" }, hint: { text: otherHint }, id: name + "-other", name: name + "-other", rows: 3, value: data[name + "-other"] }) }}
       {{ govukButton({ text: "Continue" }) }}
     </form>
   </div>

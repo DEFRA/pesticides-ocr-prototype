@@ -1,12 +1,17 @@
 {% extends "layouts/main.html" %}
 {% set basePath = "/v1-5" %}
 {% set page = "agri-subsectors" %}
-{% set pageName = "Agri subsectors" %}
+{% set name = "agri-subsector" %}
+{% set heading = "Which agricultural sectors do you apply PPPs in?" %}
+{% set pageName = heading %}
+{% set hint = "Select all that apply" %}
+{% set otherLabel = "Another agricultural sector" %}
+{% set otherHint = "Other sectors you apply PPPs in not listed above" %}
+{% set items = [
+  { value: "Arable", hint: "for example wheat, barley, oats, rye, triticale, grain maize, oilseed rape, linseed, camelina, mustard, sugar beet, field beans, dry harvested peas" },
+  { value: "Outdoor vegetables", hint: "For example carrots, parsnips, beetroot, onions, garlic, leeks, cabbage, cauliflower, broccoli, kale, lettuce, spinach, peas, beans, sweetcorn, celery, asparagus, herbs" },
+  { value: "Grasslands and fodder crops", hint: "For example permanent grassland, temporary grassland, forage maize, fodder beet, forage brassicas, grass grown for seed" },
+  { value: "Potatoes", hint: "For example ware potatoes, seed potatoes, processing potatoes" }
+] %}
 {% set backLink = returnBackLink or pathBackLink or (basePath + "/sector") %}
-{% block content %}
-<div class="govuk-grid-row">
-  <div class="govuk-grid-column-two-thirds">
-    <p class="govuk-body">Which agricultural sectors do you apply PPPs in?</p>
-  </div>
-</div>
-{% endblock %}
+{% block content %}{% include "v1-5/includes/checkbox-page.html" %}{% endblock %}

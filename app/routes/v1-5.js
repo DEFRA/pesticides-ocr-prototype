@@ -1,7 +1,7 @@
 //
 // OCR register journey — version 1.5 (Figma "Future OCR register flow v1.5").
 //
-const { filled, validate, consumeReturnTo, toArray } = require('./journey-helpers')
+const { filled, validate, consumeReturnTo } = require('./journey-helpers')
 const { findAddresses, filterByBuilding, serviceError } = require('./os-places')
 const {
   STORE_NONE,
@@ -34,6 +34,117 @@ const SAMPLE_CONTACT = {
   'contact-job-title': 'Head of PPPs',
   'contact-telephone': '01234 567890',
   'contact-email': 'john@pesticides.co.uk'
+}
+
+// The registration an updating user signs in to. Only the contact details
+// can be changed in this version, so only those come from the session.
+// The contact details on that registration, before any change in this session.
+const updateDefaults = (d) => ({
+  'update-contact-details-name': 'John Smith',
+  'update-contact-details-job-title-2': 'Head of PPPs',
+  'update-contact-details-email':
+    d['login-email'] || 'John.Smith@pesticides.co.uk',
+  'update-contact-details-phone-2': '01234 567890'
+})
+
+// What a change page needs: the field's current value, and a Back link to
+// the summary whose Change link the user followed (registration-updated once
+// they have changed something, otherwise the sign-in summary).
+const updatePageData = (d, field) => ({
+  current: updateDefaults(d)[field],
+  updateBack:
+    P +
+    (Object.keys(updateDefaults(d)).some((key) => key in d)
+      ? '/registration-updated'
+      : '/update-registration-signin')
+})
+
+const updateSummary = (d) => {
+  const answer = (key) => (key in d ? d[key] : updateDefaults(d)[key])
+  const contact = (label, value, page) => ({
+    key: label,
+    lines: [value],
+    changeHref: P + '/' + page
+  })
+  return {
+    businessRows: [
+      {
+        key: 'Business PPP activities',
+        lines: [
+          'Using PPPs as part of your work',
+          'Seller of amateur plant protection products'
+        ]
+      },
+      { key: 'Business name', lines: ['Pesticides Ltd'] },
+      {
+        key: 'Main address',
+        lines: ['Highfield Farm', 'Farm town', 'PH1 1FT', 'England']
+      },
+      contact(
+        'Contact name',
+        answer('update-contact-details-name'),
+        'update-contact-details-name'
+      ),
+      contact(
+        'Contact role',
+        answer('update-contact-details-job-title-2'),
+        'update-contact-details-job-title-2'
+      ),
+      contact(
+        'Contact email',
+        answer('update-contact-details-email'),
+        'update-contact-details-email'
+      ),
+      contact(
+        'Contact telephone',
+        answer('update-contact-details-phone-2'),
+        'update-contact-details-phone-2'
+      )
+    ],
+    usingRows: [
+      {
+        key: 'Who applies PPPs?',
+        lines: ['Another organisation applies PPPs on our behalf']
+      },
+      {
+        key: 'Third party details',
+        lines: [
+          'Sprayers R us',
+          'Unit 1 Chemical Close',
+          'Industrial Estate',
+          'AB1 3AB',
+          'England'
+        ]
+      },
+      { key: 'Main sectors of work', lines: ['Agriculture', 'Horticulture'] },
+      {
+        key: 'Agriculture sectors',
+        lines: ['Outdoor vegetable', 'Grassland or fodder']
+      },
+      { key: 'Horticulture sectors', lines: ['Edible protected crops'] },
+      {
+        key: 'Assurance schemes',
+        lines: ['Red Tractor', 'Soil Association Organic']
+      },
+      { key: 'Where are PPPs stored?', lines: ['At sites we own'] },
+      {
+        key: 'PPP store location',
+        lines: ['Unit 2 Another site', 'Farm town', 'PH2 2FT', 'England']
+      },
+      {
+        key: 'PPP store location 2',
+        lines: ['Unit 4 chemical close', 'Farm town', 'PH2 3TF', 'England']
+      },
+      {
+        key: 'Quantity of PPPs or adjuvants used in the last year',
+        lines: ['30 to 59 Kgs/litres']
+      }
+    ],
+    sellingRows: [
+      { key: 'Total value of PPPs sold in a typical year', lines: ['£10,000'] }
+    ],
+    bothActivities: true
+  }
 }
 
 const routeAfter = (d, page) => {
@@ -175,12 +286,10 @@ const addressLookup = (router, lookup) => {
     res.redirect(P + '/' + lookup.select)
   })
 
-  const selectTemplate = lookup.selectTemplate
-    ? view(lookup.selectTemplate)
-    : view('includes/address-select')
+  const selectTemplate = view('includes/address-select')
 
   router.get(P + '/' + lookup.select, (req, res) => {
-    if (!lookup.selectTemplate && !req.session.data[resultsKey]) {
+    if (!req.session.data[resultsKey]) {
       return res.redirect(P + '/' + lookup.search)
     }
     res.render(selectTemplate, locals)
@@ -282,8 +391,53 @@ module.exports = (router) => {
     ])
     if (!v.ok) return res.render(view('register-or-update'), v)
     res.redirect(
-      P + '/' + (answer === 'update' ? 'update-not-built' : 'contact-details')
+      P + '/' + (answer === 'update' ? 'login-details' : 'contact-details')
     )
+  })
+
+  router.post(P + '/login-details', (req, res) => {
+    const d = req.session.data
+    const v = validate([
+      {
+        field: 'login-reference',
+        message: 'Enter the registration reference number',
+        valid: filled(d['login-reference'])
+      },
+      {
+        field: 'login-email',
+        message:
+          'Enter the email address used when the registration was created',
+        valid: filled(d['login-email'])
+      }
+    ])
+    if (!v.ok) return res.render(view('login-details'), v)
+    res.redirect(P + '/check-your-email')
+  })
+
+  router.get(P + '/update-registration-signin', (req, res) =>
+    res.render(
+      view('update-registration-signin'),
+      updateSummary(req.session.data)
+    )
+  )
+  router.get(P + '/registration-updated', (req, res) =>
+    res.render(view('registration-updated'), updateSummary(req.session.data))
+  )
+  router.get(P + '/updated-registration.pdf', async (req, res, next) => {
+    try {
+      const pdf = await registrationPdf({
+        serviceName: SERVICE_NAME,
+        reference: REGISTRATION_REF,
+        registeredOn: new Date(),
+        ...updateSummary(req.session.data)
+      })
+      res
+        .type('application/pdf')
+        .attachment('registration-' + REGISTRATION_REF + '.pdf')
+        .send(pdf)
+    } catch (err) {
+      next(err)
+    }
   })
 
   // --- Contact details and email verification -------------------------------
@@ -294,11 +448,53 @@ module.exports = (router) => {
   })
 
   // The link in the verification email, which the user researcher sends.
+  // Updating users go on to sign in; new registrations to "verified".
   router.get(P + '/confirm-email', (req, res) => {
     const d = req.session.data
-    if (!filled(d['contact-email'])) Object.assign(d, SAMPLE_CONTACT)
+    const updating = d['register-or-update'] === 'update'
+    if (!updating && !filled(d['contact-email'])) {
+      Object.assign(d, SAMPLE_CONTACT)
+    }
     d['email-verified'] = 'yes'
-    res.redirect(P + '/verifcation-success')
+    res.redirect(
+      P +
+        '/' +
+        (updating ? 'update-registration-signin' : 'verifcation-success')
+    )
+  })
+
+  // After "verified", an email that already has a registration is asked what
+  // to do. The sample contact's email stands in for one that does.
+  router.get(P + '/after-verification', (req, res) => {
+    const email = String(req.session.data['contact-email'] || '').toLowerCase()
+    const exists = email === SAMPLE_CONTACT['contact-email']
+    res.redirect(
+      P + '/' + (exists ? 'register-existing-email' : 'business-name')
+    )
+  })
+
+  router.post(P + '/register-existing-email', (req, res) => {
+    const d = req.session.data
+    const choice = d['existing-registration-choice']
+    const v = validate([
+      {
+        field: 'existing-registration-choice',
+        message: 'Select what you would like to do',
+        valid: filled(choice)
+      },
+      {
+        field: 'existing-registration-reference',
+        message: 'Enter the registration reference number',
+        valid:
+          choice !== 'update' || filled(d['existing-registration-reference'])
+      }
+    ])
+    if (!v.ok) return res.render(view('register-existing-email'), v)
+    res.redirect(
+      P +
+        '/' +
+        (choice === 'update' ? 'update-registration-signin' : 'business-name')
+    )
   })
 
   // Requesting a new link: the fourth request in a session is refused.
@@ -336,7 +532,6 @@ module.exports = (router) => {
     heading: 'What is the main address for your business or organisation?',
     search: 'address-lookup',
     select: 'address-lookup-select',
-    selectTemplate: 'address-lookup-select',
     result: 'address-lookup-result',
     manual: 'main-address',
     searchFields: { postcode: 'lookup-postcode', building: 'lookup-building' },
@@ -400,13 +595,10 @@ module.exports = (router) => {
       }
     ])
     if (!v.ok) return res.render(view('who-applies'), v)
-    if (d['who-applies'] === 'Another organisation applies PPPs on our behalf') {
-      return res.redirect(P + '/pro-third-party-address')
-    }
     goNext(req, res, routeAfter(d, 'who-applies'))
   })
 
-  activityPage('third-party', (d) => [
+  activityPage('pro-third-party-address', (d) => [
     {
       field: 'third-party-name',
       message: 'Enter the business or company name',
@@ -427,12 +619,11 @@ module.exports = (router) => {
     activityPage(page, (d) => [{ field, message, valid: answered[page](d) }])
   }
 
-  router.post(P + '/assurance-schemes', (req, res) => {
-    res.redirect(P + '/how-are-ppps-stored')
-  })
+  // Optional, so there is nothing to check.
+  activityPage('assurance-schemes', () => [])
 
   // --- Storage --------------------------------------------------------------
-  activityPage('store-applied', (d) => [
+  activityPage('how-are-ppps-stored', (d) => [
     {
       field: 'store-applied',
       message: 'Select where the products are stored',
@@ -447,12 +638,12 @@ module.exports = (router) => {
   ])
 
   // The first option names the main address, GB or international.
-  router.use(P + '/store-sites', (req, res, next) => {
+  router.use(P + '/pro-storing-we-own', (req, res, next) => {
     res.locals.mainAddressLine = mainAddressLines(req.session.data)[0]
     next()
   })
 
-  router.post(P + '/store-sites', (req, res) => {
+  router.post(P + '/pro-storing-we-own', (req, res) => {
     const d = req.session.data
     const v = validate([
       {
@@ -461,29 +652,29 @@ module.exports = (router) => {
         valid: storeSites(d).length > 0
       }
     ])
-    if (!v.ok) return res.render(view('store-sites'), v)
+    if (!v.ok) return res.render(view('pro-storing-we-own'), v)
     // The first other address goes through the search before its summary.
     if (
       storeSites(d).includes(SITE_ANOTHER) &&
       storageAddresses(d).length === 0
     ) {
-      return res.redirect(P + '/store-own-address-lookup')
+      return res.redirect(P + '/pro-store-own-other-address-search')
     }
-    goNext(req, res, routeAfter(d, 'store-sites'))
+    goNext(req, res, routeAfter(d, 'pro-storing-we-own'))
   })
 
   const toStorageSummary = (req, res) => {
     clearStorageForm(req.session.data)
-    res.redirect(P + '/storage-addresses')
+    res.redirect(P + '/store-addanother-address')
   }
 
   addressLookup(router, {
     name: 'store',
-    heading: 'What is the location where you store PPPs?',
-    search: 'store-own-address-lookup',
-    select: 'store-own-address-select',
-    result: 'store-own-address-result',
-    manual: 'store-own-address-manual',
+    heading: 'Where is the location that the PPPs are stored?',
+    search: 'pro-store-own-other-address-search',
+    select: 'pro-store-own-other-address-select',
+    result: 'pro-store-own-other-address-result',
+    manual: 'pro-store-own-other-address-manual',
     searchFields: { postcode: 'store-postcode', building: 'store-building' },
     save: saveStorageAddress,
     next: toStorageSummary
@@ -514,36 +705,38 @@ module.exports = (router) => {
     }
     next()
   }
-  router.get(P + '/store-own-address-lookup', startStorageForm)
-  router.get(P + '/store-own-address-manual', startStorageForm)
+  router.get(P + '/pro-store-own-other-address-search', startStorageForm)
+  router.get(P + '/pro-store-own-other-address-manual', startStorageForm)
 
-  router.post(P + '/store-own-address-manual', (req, res) => {
+  router.post(P + '/pro-store-own-other-address-manual', (req, res) => {
     const d = req.session.data
     const v = validate(manualAddressRules(d, 'store'))
-    if (!v.ok) return res.render(view('store-own-address-manual'), v)
+    if (!v.ok) return res.render(view('pro-store-own-other-address-manual'), v)
     saveStorageAddress(d, addressFrom(d, 'store'))
     toStorageSummary(req, res)
   })
 
-  router.get(P + '/storage-addresses', (req, res, next) => {
+  router.get(P + '/store-addanother-address', (req, res, next) => {
     if (storageAddresses(req.session.data).length === 0) {
-      return res.redirect(P + '/store-own-address-lookup')
+      return res.redirect(P + '/pro-store-own-other-address-search')
     }
     next()
   })
 
-  router.get(P + '/storage-addresses/remove/:index', (req, res) => {
+  router.get(P + '/store-addanother-address/remove/:index', (req, res) => {
     const d = req.session.data
     const list = [...storageAddresses(d)]
     list.splice(Number(req.params.index), 1)
     d['storage-addresses'] = list
     clearStorageForm(d)
     res.redirect(
-      P + '/' + (list.length > 0 ? 'storage-addresses' : 'store-sites')
+      P +
+        '/' +
+        (list.length > 0 ? 'store-addanother-address' : 'pro-storing-we-own')
     )
   })
 
-  router.post(P + '/storage-addresses', (req, res) => {
+  router.post(P + '/store-addanother-address', (req, res) => {
     const d = req.session.data
     const v = validate([
       {
@@ -552,14 +745,15 @@ module.exports = (router) => {
         valid: filled(d['add-another-address'])
       }
     ])
-    if (!v.ok) return res.render(view('storage-addresses'), v)
+    if (!v.ok) return res.render(view('store-addanother-address'), v)
     const addAnother = d['add-another-address'] === 'Yes'
     delete d['add-another-address']
-    if (addAnother) return res.redirect(P + '/store-own-address-lookup')
-    goNext(req, res, routeAfter(d, 'storage-addresses'))
+    if (addAnother)
+      return res.redirect(P + '/pro-store-own-other-address-search')
+    goNext(req, res, routeAfter(d, 'store-addanother-address'))
   })
 
-  activityPage('store-3rd-party-contact', (d) => {
+  activityPage('pro-store-third-party-contact', (d) => {
     const [name, ...rest] = contactRules(d, 'store-3p')
     return [
       name,
@@ -572,7 +766,7 @@ module.exports = (router) => {
     ]
   })
 
-  activityPage('quantity', (d) => [
+  activityPage('ppp-quantity-bands', (d) => [
     {
       field: 'quantity',
       message:
@@ -590,6 +784,36 @@ module.exports = (router) => {
     }
   ])
 
+  const afterHeadOffice = (req, res) =>
+    goNext(
+      req,
+      res,
+      routeAfter(req.session.data, 'sell-amateur-head-office-lookup-search')
+    )
+
+  addressLookup(router, {
+    name: 'head-office',
+    heading: 'What is the address for your head office?',
+    search: 'sell-amateur-head-office-lookup-search',
+    select: 'sell-amateur-head-office-address-select',
+    result: 'sell-amateur-head-office-address-lookup-result',
+    manual: 'sell-amateur-head-office-manual-address',
+    searchFields: {
+      postcode: 'head-office-lookup-postcode',
+      building: 'head-office-lookup-building'
+    },
+    save: (d, address) => setAddress(d, 'head-office', address),
+    next: afterHeadOffice
+  })
+
+  router.post(P + '/sell-amateur-head-office-manual-address', (req, res) => {
+    const d = req.session.data
+    const v = validate(manualAddressRules(d, 'head-office'))
+    if (!v.ok)
+      return res.render(view('sell-amateur-head-office-manual-address'), v)
+    afterHeadOffice(req, res)
+  })
+
   // --- Check answers, confirmation and the PDF ------------------------------
   router.get(P + '/check-answers', endChange, (req, res) => {
     const d = req.session.data
@@ -602,10 +826,29 @@ module.exports = (router) => {
 
   // The registration date is when it was submitted, however often it's
   // downloaded.
+  // One success page per Figma flow: seller only, professional user only, or
+  // both activities.
+  const successPage = (d) => {
+    const using = activities(d).includes('using')
+    const selling = activities(d).includes('selling')
+    if (using && selling) return 'success-combined'
+    return using ? 'pro-registration-success' : 'registration-success'
+  }
+
   router.post(P + '/check-answers', (req, res) => {
     req.session.data['registered-on'] = new Date().toISOString()
-    res.redirect(P + '/registration-success')
+    res.redirect(P + '/' + successPage(req.session.data))
   })
+
+  for (const page of [
+    'registration-success',
+    'pro-registration-success',
+    'success-combined'
+  ]) {
+    router.get(P + '/' + page, (req, res) =>
+      res.render(view(page), { registrationRef: REGISTRATION_REF })
+    )
+  }
 
   router.get(P + '/confirmation', (req, res) =>
     res.render(view('confirmation'), { registrationRef: REGISTRATION_REF })
@@ -629,6 +872,21 @@ module.exports = (router) => {
   })
 
   // --- Pages generated from Figma (cdp-prototype-ai); check each before keeping ---
+  for (const page of [
+    'update-contact-details-name',
+    'update-contact-details-job-title-2',
+    'update-contact-details-phone-2',
+    'update-contact-details-email'
+  ]) {
+    router.get(P + '/' + page, (req, res) =>
+      res.render(view(page), updatePageData(req.session.data, page))
+    )
+  }
+
+  router.get(P + '/delete-registration', (req, res) =>
+    res.render(view('delete-registration'), updatePageData(req.session.data))
+  )
+
   router.post(P + '/update-contact-details-name', (req, res) => {
     const v = validate([
       {
@@ -637,8 +895,12 @@ module.exports = (router) => {
         valid: filled(req.session.data["update-contact-details-name"])
       }
     ])
-    if (!v.ok) return res.render(view('update-contact-details-name'), v)
-    res.redirect(P + '/archive-update-contact-details-name-2')
+    if (!v.ok)
+      return res.render(view('update-contact-details-name'), {
+        ...v,
+        ...updatePageData(req.session.data, 'update-contact-details-name')
+      })
+    res.redirect(P + '/registration-updated')
   })
 
   router.post(P + '/archive-update-contact-details-name-2', (req, res) => {
@@ -653,17 +915,10 @@ module.exports = (router) => {
     res.redirect(P + '/registration-updated')
   })
 
-  router.post(P + '/update-contact-details-job-title-2', (req, res) => {
-    const v = validate([
-      {
-        field: "update-contact-details-job-title-2",
-        message: "Enter your answer",
-        valid: filled(req.session.data["update-contact-details-job-title-2"])
-      }
-    ])
-    if (!v.ok) return res.render(view('update-contact-details-job-title-2'), v)
+  // Job title is optional, as on the register journey.
+  router.post(P + '/update-contact-details-job-title-2', (req, res) =>
     res.redirect(P + '/registration-updated')
-  })
+  )
 
   router.post(P + '/update-contact-details-phone-2', (req, res) => {
     const v = validate([
@@ -673,7 +928,11 @@ module.exports = (router) => {
         valid: filled(req.session.data["update-contact-details-phone-2"])
       }
     ])
-    if (!v.ok) return res.render(view('update-contact-details-phone-2'), v)
+    if (!v.ok)
+      return res.render(view('update-contact-details-phone-2'), {
+        ...v,
+        ...updatePageData(req.session.data, 'update-contact-details-phone-2')
+      })
     res.redirect(P + '/registration-updated')
   })
 
@@ -685,8 +944,12 @@ module.exports = (router) => {
         valid: filled(req.session.data["update-contact-details-email"])
       }
     ])
-    if (!v.ok) return res.render(view('update-contact-details-email'), v)
-    res.redirect(P + '/archive-update-contact-details-email-2')
+    if (!v.ok)
+      return res.render(view('update-contact-details-email'), {
+        ...v,
+        ...updatePageData(req.session.data, 'update-contact-details-email')
+      })
+    res.redirect(P + '/registration-updated')
   })
 
   router.post(P + '/archive-update-contact-details-email-2', (req, res) => {
@@ -711,96 +974,6 @@ module.exports = (router) => {
     ])
     if (!v.ok) return res.render(view('cookies-page'), v)
     res.redirect(P + '/cookies-page')
-  })
-
-  router.post(P + '/pro-storing-we-own', (req, res) => {
-    const v = validate([
-      {
-        field: "pro-storing-we-own",
-        message: "Select an option",
-        valid: toArray(req.session.data["pro-storing-we-own"]).length > 0
-      }
-    ])
-    if (!v.ok) return res.render(view('pro-storing-we-own'), v)
-    res.redirect(P + '/ppp-quantity-bands')
-  })
-
-  router.post(P + '/how-are-ppps-stored', (req, res) => {
-    const v = validate([
-      {
-        field: "how-are-ppps-stored",
-        message: "Select an option",
-        valid: toArray(req.session.data["how-are-ppps-stored"]).length > 0
-      }
-    ])
-    if (!v.ok) return res.render(view('how-are-ppps-stored'), v)
-    res.redirect(P + '/pro-storing-we-own')
-  })
-
-  router.post(P + '/ppp-quantity-bands', (req, res) => {
-    const v = validate([
-      {
-        field: "ppp-quantity-bands-what-quantity-of-ppps-or-adjuvants-do-you-use-in-a-typical-year",
-        message: "Select an option",
-        valid: filled(req.session.data["ppp-quantity-bands-what-quantity-of-ppps-or-adjuvants-do-you-use-in-a-typical-year"])
-      },
-      {
-        field: "ppp-quantity-bands-2",
-        message: "Select an option",
-        valid: toArray(req.session.data["ppp-quantity-bands-2"]).length > 0
-      }
-    ])
-    if (!v.ok) return res.render(view('ppp-quantity-bands'), v)
-    res.redirect(P + '/ppp-quantity-bands')
-  })
-
-  router.post(P + '/pro-store-third-party-contact', (req, res) => {
-    const v = validate([
-      {
-        field: "pro-store-third-party-contact-contact-name",
-        message: "Enter your answer",
-        valid: filled(req.session.data["pro-store-third-party-contact-contact-name"])
-      },
-      {
-        field: "pro-store-third-party-contact-business-name",
-        message: "Enter your answer",
-        valid: filled(req.session.data["pro-store-third-party-contact-business-name"])
-      },
-      {
-        field: "pro-store-third-party-contact-job-title-or-role-optional",
-        message: "Enter your answer",
-        valid: filled(req.session.data["pro-store-third-party-contact-job-title-or-role-optional"])
-      },
-      {
-        field: "pro-store-third-party-contact-telephone-number",
-        message: "Enter your answer",
-        valid: filled(req.session.data["pro-store-third-party-contact-telephone-number"])
-      },
-      {
-        field: "pro-store-third-party-contact-email-address",
-        message: "Enter your answer",
-        valid: filled(req.session.data["pro-store-third-party-contact-email-address"])
-      }
-    ])
-    if (!v.ok) return res.render(view('pro-store-third-party-contact'), v)
-    res.redirect(P + '/ppp-quantity-bands')
-  })
-
-  router.post(P + '/pro-store-own-other-address-search-2', (req, res) => {
-    const v = validate([
-      {
-        field: "pro-store-own-other-address-search-2-postcode",
-        message: "Enter your answer",
-        valid: filled(req.session.data["pro-store-own-other-address-search-2-postcode"])
-      },
-      {
-        field: "pro-store-own-other-address-search-2-building-name-or-number-optional",
-        message: "Enter your answer",
-        valid: filled(req.session.data["pro-store-own-other-address-search-2-building-name-or-number-optional"])
-      }
-    ])
-    if (!v.ok) return res.render(view('pro-store-own-other-address-search-2'), v)
-    res.redirect(P + '/pro-store-own-other-address-result-2')
   })
 
 }

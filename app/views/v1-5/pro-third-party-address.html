@@ -1,14 +1,23 @@
 {% extends "layouts/main.html" %}
 {% set basePath = "/v1-5" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% set pageName = "Who applies PPPs on your behalf?" %}
+{% set backLink = returnBackLink or pathBackLink or (basePath + "/who-applies") %}
+{% set prefix = "third-party" %}
+
 {% block content %}
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
     {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
-    <h1 class="govuk-heading-l">Who applies PPPs on your behalf?</h1>
+    <h1 class="govuk-heading-l govuk-!-margin-bottom-2">Who applies PPPs on your behalf?</h1>
     <p class="govuk-body">Provide details of third parties that apply PPPs on your behalf, for example contract sprayers.</p>
+    <form method="post" action="{{ basePath }}/pro-third-party-address" novalidate>
+      {{ govukInput({ label: { text: "Business or company name" }, id: "third-party-name", name: "third-party-name", autocomplete: "organization", value: data["third-party-name"], errorMessage: { text: errors["third-party-name"] } if errors["third-party-name"] }) }}
+      {% include "v1-5/includes/manual-address-fields.html" %}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
   </div>
 </div>
 {% endblock %}

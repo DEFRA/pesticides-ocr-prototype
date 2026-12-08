@@ -4,13 +4,26 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% set pageName = "Where are the PPPs stored?" %}
+{% set backLink = returnBackLink or pathBackLink or (basePath + "/how-are-ppps-stored") %}
+{% set mainAddress = mainAddressLine or "your main business address" %}
+
 {% block content %}
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
     {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
-    
     <form method="post" action="{{ basePath }}/pro-storing-we-own" novalidate>
-      {{ govukCheckboxes({ name: "pro-storing-we-own", idPrefix: "pro-storing-we-own", fieldset: { legend: { text: "Where are the PPPs stored?", isPageHeading: true, classes: "govuk-fieldset__legend--l" } }, hint: { text: "Select all that apply" }, items: [{ value: "At  {main business address line 1}", text: "At  {main business address line 1}", checked: "At  {main business address line 1}" in (data["pro-storing-we-own"] or []) }, { value: "Another address", text: "Another address", checked: "Another address" in (data["pro-storing-we-own"] or []) }], errorMessage: { text: errors["pro-storing-we-own"] } if errors["pro-storing-we-own"] }) }}
+      {# Unticking every box sends nothing, so this clears the answer. #}
+      <input type="hidden" name="store-sites" value="_unchecked">
+      {{ govukCheckboxes({
+        name: "store-sites",
+        fieldset: { legend: { text: "Where are the PPPs stored?", isPageHeading: true, classes: "govuk-fieldset__legend--l" } },
+        hint: { text: "Select all that apply" },
+        errorMessage: { text: errors["store-sites"] } if errors["store-sites"],
+        items: [
+          { value: "main", text: "At " + mainAddress, checked: checked("store-sites", "main") },
+          { value: "another", text: "Another address", checked: checked("store-sites", "another") }
+        ]
+      }) }}
       {{ govukButton({ text: "Continue" }) }}
     </form>
   </div>

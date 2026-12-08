@@ -9,7 +9,7 @@
     {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
     <h1 class="govuk-heading-l">Your email address has been verified</h1>
     <p class="govuk-body">You can now continue with your registration.</p>
-    {{ govukButton({ text: "Continue", href: basePath + "/business-name" }) }}
+    {{ govukButton({ text: "Continue", href: basePath + "/after-verification" }) }}
   </div>
 </div>
 {% endblock %}

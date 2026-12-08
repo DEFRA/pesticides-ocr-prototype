@@ -2,11 +2,17 @@
 {% set basePath = "/v1-5" %}
 {% set page = "horti-subsectors" %}
 {% set name = "horti-subsector" %}
-{% set pageName = "Edible protected crops" %}
+{% set heading = "What horticultural sectors do you apply PPPs in?" %}
+{% set pageName = heading %}
 {% set hint = "Select all that apply" %}
-{% set items = [{ value: "Orchards" }, { value: "Ornamental Plants" }, { value: "Soft Fruits – Outdoor and Protected" }, { value: "Viticulture" }] %}
+{% set otherLabel = "Another horticultural sector" %}
+{% set otherHint = "Other sectors you apply PPPs in not listed above" %}
+{% set items = [
+  { value: "Edible protected crops", hint: "For example tomatoes, cucumbers, peppers, aubergines, salad leaves" },
+  { value: "Orchards", hint: "For example apples, pears, cherries, plums, walnuts, hazelnuts" },
+  { value: "Ornamental Plants", hint: "For example bedding plants, pot plants, cut flowers, nursery ornamentals, shrubs, bulbs" },
+  { value: "Soft Fruits – Outdoor and Protected", hint: "For example strawberries, raspberries, blueberries, currants" },
+  { value: "Viticulture", hint: "For example grapes grown for wine, eating, raisins or juice" }
+] %}
 {% set backLink = returnBackLink or pathBackLink or (basePath + "/sector") %}
-{% block content %}
-<p class="govuk-body">What horticultural  sectors do you apply PPPs in?</p>
-{% include "v1-5/includes/checkbox-page.html" %}
-{% endblock %}
+{% block content %}{% include "v1-5/includes/checkbox-page.html" %}{% endblock %}

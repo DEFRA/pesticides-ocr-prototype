@@ -10,8 +10,17 @@
     {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
     <h1 class="govuk-heading-l">We haven’t verified your email address yet</h1>
     <p class="govuk-body">Check your email and select the verification link.</p>
-    {{ govukDetails({ summaryText: "Not received an email?", html: "<p class=\"govuk-body\">It can take a few minutes for the email to arrive.  If you have not received the email after 10 minutes:<br>check your spam or junk folder<br>check that the email address shown is correct<br>You can <a class=\"govuk-link\" href=\"" + basePath + "/new-verification-link\">request a new verification link</a>.</p>" }) }}
-    {{ govukButton({ text: "Continue", href: basePath + "/check-your-email" }) }}
+    {% set notReceived %}
+      <p class="govuk-body">It can take a few minutes for the email to arrive.</p>
+      <p class="govuk-body">If you have not received the email after 10 minutes:</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>check your spam or junk folder</li>
+        <li>check that the email address shown is correct</li>
+      </ul>
+      <p class="govuk-body">You can <a class="govuk-link" href="{{ basePath }}/new-verification-link">request a new verification link</a>.</p>
+    {% endset %}
+    {{ govukDetails({ summaryText: "Not received an email?", html: notReceived }) }}
+    {{ govukButton({ text: "Continue", href: basePath + "/confirm-email" }) }}
   </div>
 </div>
 {% endblock %}

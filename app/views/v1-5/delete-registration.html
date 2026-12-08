@@ -3,12 +3,14 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% set pageName = "Deleting your OCR registration" %}
+{% set backLink = updateBack %}
 {% block content %}
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
     {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
     <h1 class="govuk-heading-l">Deleting your OCR registration</h1>
-    <p class="govuk-body">To delete your OCR registration contact the Defra call centre. An adviser will ask you some questions to confirm your identity and delete your registration.  Telephone: 03459 33 55 77 Monday to Friday, 8:30am to 5pm</p>
+    <p class="govuk-body">To delete your OCR registration contact the Defra call centre. An adviser will ask you some questions to confirm your identity and delete your registration.</p>
+    <p class="govuk-body">Telephone: 03459 33 55 77<br>Monday to Friday, 8:30am to 5pm</p>
     {{ govukButton({ text: "Return to Gov.uk", href: basePath + "/start" }) }}
   </div>
 </div>

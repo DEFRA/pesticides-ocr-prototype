@@ -17,8 +17,7 @@
         errorMessage: { text: errors["who-applies"] } if errors["who-applies"],
         items: [
           { value: "We apply PPPs ourselves or on behalf of other organisations", text: "We apply PPPs ourselves", checked: checked("who-applies", "We apply PPPs ourselves or on behalf of other organisations") },
-          { value: "Another organisation applies PPPs on our behalf", text: "Another organisation applies PPPs on our behalf", checked: checked("who-applies", "Another organisation applies PPPs on our behalf") },
-          { value: "None of the above", text: "None of the above", checked: checked("who-applies", "None of the above") }
+          { value: "Another organisation applies PPPs on our behalf", text: "Another organisation applies PPPs on our behalf", checked: checked("who-applies", "Another organisation applies PPPs on our behalf") }
         ]
       }) }}
       {{ govukButton({ text: "Continue" }) }}
