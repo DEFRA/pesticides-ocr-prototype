@@ -1,19 +1,9 @@
 {% extends "layouts/main.html" %}
 {% set basePath = "/v1-5" %}
-{% from "govuk/components/input/macro.njk" import govukInput %}
-{% from "govuk/components/button/macro.njk" import govukButton %}
-{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageName = "Contact name" %}
-{% block content %}
-<div class="govuk-grid-row">
-  <div class="govuk-grid-column-two-thirds">
-    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
-    <p class="govuk-body">Who should we contact about your PPP activities?</p>
-    <p class="govuk-body">We may need to contact someone about your organisation's PPP activities. This should be a person with knowledge of these activities.</p>
-    <form method="post" action="{{ basePath }}/update-contact-details-name" novalidate>
-      {{ govukInput({ id: "update-contact-details-name", name: "update-contact-details-name", label: { text: "Contact name", isPageHeading: true, classes: "govuk-label--l" }, value: data["update-contact-details-name"], errorMessage: { text: errors["update-contact-details-name"] } if errors["update-contact-details-name"] }) }}
-      {{ govukButton({ text: "Continue" }) }}
-    </form>
-  </div>
-</div>
-{% endblock %}
+{% set field = "update-contact-details-name" %}
+{% set label = "Contact name" %}
+{% set type = "text" %}
+{% set autocomplete = "name" %}
+{% set pageName = "Who should we contact about your PPP activities?" %}
+{% set backLink = updateBack %}
+{% block content %}{% include "v1-5/includes/update-contact-field.html" %}{% endblock %}

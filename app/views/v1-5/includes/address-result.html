@@ -24,10 +24,7 @@ data[lookup.searchFields.building] %} {% set backLink = basePath + "/" +
     {% endif %}
 
     <div class="govuk-inset-text">
-      {% for line in address.lines %}{{ line }}<br />{% endfor %} {{
-      address.town }}<br />
-      {{ address.postcode }}{% if address.country %}<br />
-      {{ address.country }}{% endif %}
+      {{ address.lines.concat([address.town, address.postcode]) | join(", ") }}
     </div>
 
     <form method="post" action="{{ basePath }}/{{ lookup.result }}" novalidate>

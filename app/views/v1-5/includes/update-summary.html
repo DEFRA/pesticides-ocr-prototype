@@ -1,0 +1,12 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+<h2 class="govuk-heading-m">Business details</h2>
+{% set rows = businessRows %}{% include "v1-5/includes/summary-rows.html" %}
+<h2 class="govuk-heading-m">PPP activity details</h2>
+<h3 class="govuk-heading-s">Users of professional PPPs</h3>
+{% set rows = usingRows %}{% include "v1-5/includes/summary-rows.html" %}
+<h3 class="govuk-heading-s">Seller of amateur plant protection products</h3>
+{% set rows = sellingRows %}{% include "v1-5/includes/summary-rows.html" %}
+<div class="govuk-button-group">
+  {{ govukButton({ text: "Update and continue", href: basePath + "/update-registration-confirmation" }) }}
+  {{ govukButton({ text: "Delete this registration", href: basePath + "/delete-registration", classes: "govuk-button--warning" }) }}
+</div>

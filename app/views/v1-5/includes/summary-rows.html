@@ -1,12 +1,14 @@
-{# A summary list of registration rows ({ key, lines, change }). #}
+{# A summary list of registration rows ({ key, lines, change, changeHref }).
+Rows with neither change nor changeHref have no Change link. #}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 {% set listRows = [] %}
 {% for row in rows %}
   {% set valueHtml %}{% for line in row.lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% endset %}
+  {% set changeHref = row.changeHref or (basePath + "/" + row.change + "?returnTo=check-answers" if row.change) %}
   {% set listRows = (listRows.push({
     key: { text: row.key },
     value: { html: valueHtml },
-    actions: { items: [{ href: basePath + "/" + row.change + "?returnTo=check-answers", text: "Change", visuallyHiddenText: row.key | lower }] }
+    actions: { items: [{ href: changeHref, text: "Change", visuallyHiddenText: row.key | lower }] } if changeHref
   }), listRows) %}
 {% endfor %}
 {{ govukSummaryList({ rows: listRows }) }}

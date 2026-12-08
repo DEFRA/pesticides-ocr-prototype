@@ -1,18 +1,26 @@
 {% extends "layouts/main.html" %}
 {% set basePath = "/v1-5" %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
-{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% set pageName = "What quantity of PPPs or adjuvants do you use in a typical year?" %}
+{% set backLink = returnBackLink or pathBackLink or (basePath + "/how-are-ppps-stored") %}
+{% set bands = ["1 to 49", "50 to 99", "100 to 499", "500 to 1999", "2000 to 3999", "4000+"] %}
+
 {% block content %}
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
     {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
-    <h1 class="govuk-heading-l">What quantity of PPPs or adjuvants do you use in a typical year?</h1>
+    {% set items = [] %}
+    {% for band in bands %}{% set items = (items.push({ value: band, text: band, checked: checked("quantity", band) }), items) %}{% endfor %}
     <form method="post" action="{{ basePath }}/ppp-quantity-bands" novalidate>
-      {{ govukRadios({ name: "ppp-quantity-bands-what-quantity-of-ppps-or-adjuvants-do-you-use-in-a-typical-year", idPrefix: "ppp-quantity-bands-what-quantity-of-ppps-or-adjuvants-do-you-use-in-a-typical-year", fieldset: { legend: { text: "What quantity of PPPs or adjuvants do you use in a typical year?", classes: "govuk-fieldset__legend--m" } }, hint: { text: "Estimate the total amount of undiluted product used in a typical year. If you use both liquid and solid products, use 1 litre as roughly equivalent to 1 kilogram. Select the range that best matches the total amount in litres or kilograms." }, items: [{ value: "1 to 49", text: "1 to 49", checked: data["ppp-quantity-bands-what-quantity-of-ppps-or-adjuvants-do-you-use-in-a-typical-year"] == "1 to 49" }, { value: "50 to 99", text: "50 to 99", checked: data["ppp-quantity-bands-what-quantity-of-ppps-or-adjuvants-do-you-use-in-a-typical-year"] == "50 to 99" }, { value: "100 to 499", text: "100 to 499", checked: data["ppp-quantity-bands-what-quantity-of-ppps-or-adjuvants-do-you-use-in-a-typical-year"] == "100 to 499" }, { value: "500 to 1999", text: "500 to 1999", checked: data["ppp-quantity-bands-what-quantity-of-ppps-or-adjuvants-do-you-use-in-a-typical-year"] == "500 to 1999" }, { value: "2000 to 3999", text: "2000 to 3999", checked: data["ppp-quantity-bands-what-quantity-of-ppps-or-adjuvants-do-you-use-in-a-typical-year"] == "2000 to 3999" }, { value: "4000+", text: "4000+", checked: data["ppp-quantity-bands-what-quantity-of-ppps-or-adjuvants-do-you-use-in-a-typical-year"] == "4000+" }, { value: "None of the above", text: "None of the above", checked: data["ppp-quantity-bands-what-quantity-of-ppps-or-adjuvants-do-you-use-in-a-typical-year"] == "None of the above" }], errorMessage: { text: errors["ppp-quantity-bands-what-quantity-of-ppps-or-adjuvants-do-you-use-in-a-typical-year"] } if errors["ppp-quantity-bands-what-quantity-of-ppps-or-adjuvants-do-you-use-in-a-typical-year"] }) }}
-      {{ govukCheckboxes({ name: "ppp-quantity-bands-2", idPrefix: "ppp-quantity-bands-2", fieldset: { legend: { text: "", classes: "govuk-fieldset__legend--m" } }, items: [], errorMessage: { text: errors["ppp-quantity-bands-2"] } if errors["ppp-quantity-bands-2"] }) }}
+      {{ govukRadios({
+        name: "quantity",
+        fieldset: { legend: { text: "What quantity of PPPs or adjuvants do you use in a typical year?", isPageHeading: true, classes: "govuk-fieldset__legend--l" } },
+        hint: { text: "Estimate the total amount of undiluted product used in a typical year. If you use both liquid and solid products, use 1 litre as roughly equivalent to 1 kilogram. Select the range that best matches the total amount in litres or kilograms." },
+        errorMessage: { text: errors["quantity"] } if errors["quantity"],
+        items: items
+      }) }}
       {{ govukButton({ text: "Continue" }) }}
     </form>
   </div>

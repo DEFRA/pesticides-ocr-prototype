@@ -11,6 +11,7 @@
     <h1 class="govuk-heading-l">You’ve requested too many verification links</h1>
     <p class="govuk-body">There have been too many requests for a verification link. You will need to wait 5 minutes before requesting a new link.</p>
     {{ govukInsetText({ html: "You can request a new link after 3:23pm" }) }}
+    {{ govukButton({ text: "Continue", href: basePath + "/check-your-email" }) }}
   </div>
 </div>
 {% endblock %}

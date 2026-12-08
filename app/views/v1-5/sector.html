@@ -4,13 +4,15 @@
 {% set name = "sector" %}
 {% set heading = "Which sector are the PPP activities you're registering in?" %}
 {% set pageName = heading %}
-{% set hint = "Include activities where PPPs are applied on behalf of the person, department or organisation you are registering." %}
-{% set otherHint = "For example aquatic crops such as watercress, specialist crops, niche crops, emerging crops, research and trial sites, and activities not covered elsewhere" %}
+{% set intro = "Include activities where PPPs are applied on behalf of the person, department or organisation you are registering." %}
+{% set hint = "Select all that apply" %}
+{% set otherLabel = "Another sector" %}
+{% set otherHint = "For example, aquatic crops such as watercress, specialist crops, niche crops, emerging crops, research and trial sites, and activities not covered elsewhere." %}
 {% set items = [
   { value: "Agriculture", hint: "This includes arable, outdoor vegetables, grasslands and fodder crops." },
   { value: "Amenity", hint: "This includes managing public spaces, parks, sports grounds, golf courses, school fields, railway tracks, roadsides and industrial estates." },
   { value: "Conservation and Environmental Land", hint: "This includes nature reserves, SSSIs, habitat restoration sites, wetlands, heathland, conservation grazing land, wildlife trust land, National Trust conservation land, rewilding projects." },
-  { value: "Forestry and Trees", hint: "This includes tree plantations, Christmas trees, woodland management, commercial timber, tree nurseries, tree maintenance" },
+  { value: "Forestry and Trees", hint: "This includes tree plantations, Christmas trees, woodland management, commercial timber, tree nurseries, tree maintenance." },
   { value: "Horticulture", hint: "This includes edible protected crops, orchards and soft fruit, and ornamentals." }
 ] %}
 {% set backLink = returnBackLink or pathBackLink or (basePath + "/who-applies") %}

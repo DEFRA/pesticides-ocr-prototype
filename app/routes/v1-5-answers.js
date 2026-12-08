@@ -92,21 +92,28 @@ const addressLines = (address) =>
 // The pages of the activity flows, in order, for the answers so far.
 const usingRoute = (d) => [
   'who-applies',
-  ...(d['who-applies'] === ANOTHER_ORG ? ['third-party'] : []),
+  ...(d['who-applies'] === ANOTHER_ORG ? ['pro-third-party-address'] : []),
   'sector',
   ...subsectorsNeeded(d).map(({ page }) => page),
   ...(needsAssuranceSchemes(d) ? ['assurance-schemes'] : []),
-  'store-applied',
-  ...(storedAt(d).includes(STORE_OWN) ? ['store-sites'] : []),
-  ...(storesAtOtherAddresses(d) ? ['storage-addresses'] : []),
+  'how-are-ppps-stored',
+  ...(storedAt(d).includes(STORE_OWN) ? ['pro-storing-we-own'] : []),
+  ...(storesAtOtherAddresses(d) ? ['store-addanother-address'] : []),
   ...(storedAt(d).includes(STORE_THIRD_PARTY)
-    ? ['store-3rd-party-contact']
+    ? ['pro-store-third-party-contact']
     : []),
-  'quantity'
+  'ppp-quantity-bands'
+]
+// Only a seller of amateur PPPs alone gives a head office address.
+const sellingRoute = (d) => [
+  'sell-amateur-quantity',
+  ...(activities(d).includes(USING)
+    ? []
+    : ['sell-amateur-head-office-lookup-search'])
 ]
 const activityRoute = (d) => [
   ...(activities(d).includes(USING) ? usingRoute(d) : []),
-  ...(activities(d).includes(SELLING) ? ['sell-amateur-quantity'] : [])
+  ...(activities(d).includes(SELLING) ? sellingRoute(d) : [])
 ]
 
 const allFilled = (d, fields) => fields.every((field) => filled(d[field]))
@@ -123,7 +130,7 @@ const ticksOrOther = (d, field) =>
 // the pages a new answer needs.
 const answered = {
   'who-applies': (d) => filled(d['who-applies']),
-  'third-party': (d) =>
+  'pro-third-party-address': (d) =>
     filled(d['third-party-name']) && addressComplete(d, 'third-party'),
   sector: (d) => ticksOrOther(d, 'sector'),
   ...Object.fromEntries(
@@ -133,18 +140,20 @@ const answered = {
   'assurance-schemes': (d) =>
     d['assurance-schemes-other'] !== undefined ||
     ticksOrOther(d, 'assurance-schemes'),
-  'store-applied': (d) => storedAt(d).length > 0,
-  'store-sites': (d) => storeSites(d).length > 0,
-  'storage-addresses': (d) => storageAddresses(d).length > 0,
-  'store-3rd-party-contact': (d) =>
+  'how-are-ppps-stored': (d) => storedAt(d).length > 0,
+  'pro-storing-we-own': (d) => storeSites(d).length > 0,
+  'store-addanother-address': (d) => storageAddresses(d).length > 0,
+  'pro-store-third-party-contact': (d) =>
     allFilled(d, [
       'store-3p-name',
       'store-3p-business',
       'store-3p-telephone',
       'store-3p-email'
     ]),
-  quantity: (d) => filled(d.quantity),
-  'sell-amateur-quantity': (d) => filled(d['sell-amateur-quantity'])
+  'ppp-quantity-bands': (d) => filled(d.quantity),
+  'sell-amateur-quantity': (d) => filled(d['sell-amateur-quantity']),
+  'sell-amateur-head-office-lookup-search': (d) =>
+    addressComplete(d, 'head-office')
 }
 
 // Check answers rows: { key, lines, change }, where change is the page the
@@ -188,14 +197,14 @@ const storeLocationRows = (d) => {
   if (storedAt(d).includes(STORE_OWN) && storeSites(d).includes(SITE_MAIN)) {
     locations.push({
       lines: ['At the main business address'],
-      change: 'store-sites'
+      change: 'pro-storing-we-own'
     })
   }
   if (storesAtOtherAddresses(d)) {
     for (const address of storageAddresses(d)) {
       locations.push({
         lines: addressLines(address),
-        change: 'storage-addresses'
+        change: 'store-addanother-address'
       })
     }
   }
@@ -203,12 +212,11 @@ const storeLocationRows = (d) => {
     locations.push({
       lines: [
         d['store-3p-name'],
-        d['store-3p-job-title'],
         d['store-3p-business'],
         d['store-3p-telephone'],
         d['store-3p-email']
       ].filter(filled),
-      change: 'store-3rd-party-contact'
+      change: 'pro-store-third-party-contact'
     })
   }
   return locations.map((location, index) => ({
@@ -232,7 +240,7 @@ const usingRows = (d) => [
             d['third-party-name'],
             ...addressLines(addressFrom(d, 'third-party'))
           ].filter(filled),
-          change: 'third-party'
+          change: 'pro-third-party-address'
         }
       ]
     : []),
@@ -250,7 +258,9 @@ const usingRows = (d) => [
     ? [
         {
           key: 'Assurance schemes',
-          lines: withOther(d, 'assurance-schemes'),
+          lines: withOther(d, 'assurance-schemes').length
+            ? withOther(d, 'assurance-schemes')
+            : ['Not provided'],
           change: 'assurance-schemes'
         }
       ]
@@ -258,21 +268,33 @@ const usingRows = (d) => [
   {
     key: 'Where are PPPs stored?',
     lines: storedAt(d),
-    change: 'store-applied'
+    change: 'how-are-ppps-stored'
   },
   ...storeLocationRows(d),
   {
     key: 'Quantity of PPPs or adjuvants used in the last year',
     lines: filled(d.quantity) ? [d.quantity + ' Kgs/litres'] : [],
-    change: 'quantity'
+    change: 'ppp-quantity-bands'
   }
 ]
 
-// The page already shows a £ prefix, so one typed in isn't repeated.
-const salesValue = (d) =>
-  filled(d['sell-amateur-quantity'])
-    ? ['£' + d['sell-amateur-quantity'].trim().replace(/^£\s*/, '')]
-    : []
+// The page already shows a £ prefix, so one typed in isn't repeated. A plain
+// number gets thousands separators, as in the Figma (£10,000); anything else
+// is shown as typed.
+const salesValue = (d) => {
+  if (!filled(d['sell-amateur-quantity'])) return []
+  const typed = d['sell-amateur-quantity'].trim().replace(/^£\s*/, '')
+  const number = typed.replace(/,/g, '')
+  return [
+    '£' +
+      (/^\d+(\.\d+)?$/.test(number)
+        ? Number(number).toLocaleString('en-GB', {
+            minimumFractionDigits: number.includes('.') ? 2 : 0,
+            maximumFractionDigits: 2
+          })
+        : typed)
+  ]
+}
 
 const registrationSummary = (d) => ({
   businessRows: businessRows(d),

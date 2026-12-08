@@ -3,7 +3,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% set pageName = "Enter the details where the PPPs are stored" %}
-{% set backLink = basePath + ("/storage-addresses" if data["store-editing"] is defined else "/store-own-address-lookup") %}
+{% set backLink = basePath + ("/store-addanother-address" if data["store-editing"] is defined else "/pro-store-own-other-address-search") %}
 {% set prefix = "store" %}
 
 {% block content %}
@@ -11,11 +11,12 @@
   <div class="govuk-grid-column-two-thirds">
     {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
     <h1 class="govuk-heading-l govuk-!-margin-bottom-2">Enter the details where the PPPs are stored</h1>
-    <p class="govuk-hint">This is the address most relevant to the PPP you store.</p>
-    <form method="post" action="{{ basePath }}/store-own-address-manual" novalidate>
+    <p class="govuk-body">This is the address most relevant to the PPP you store.</p>
+    <form method="post" action="{{ basePath }}/pro-store-own-other-address-manual" novalidate>
       {% include "v1-5/includes/manual-address-fields.html" %}
       {{ govukButton({ text: "Continue" }) }}
     </form>
+    <p class="govuk-body"><a class="govuk-link" href="#">Our main business address is outside of Great Britain</a></p>
   </div>
 </div>
 {% endblock %}

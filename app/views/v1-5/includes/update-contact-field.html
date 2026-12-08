@@ -1,0 +1,17 @@
+{# One "update contact details" page: set field, label and, optionally, type and
+autocomplete. The route passes the field's current value as `current`, and
+`updateBack`, the summary the user came from. #}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <h1 class="govuk-heading-l">Who should we contact about your PPP activities?</h1>
+    <p class="govuk-body">We may need to contact someone about your organisation's PPP activities. This should be a person with knowledge of these activities.</p>
+    <form method="post" action="{{ basePath }}/{{ field }}" novalidate>
+      {{ govukInput({ id: field, name: field, label: { text: label }, type: type, autocomplete: autocomplete, value: data[field] if data[field] is defined else current, errorMessage: { text: errors[field] } if errors[field] }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+  </div>
+</div>

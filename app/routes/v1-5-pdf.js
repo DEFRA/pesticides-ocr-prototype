@@ -82,7 +82,8 @@ const drawHeader = (doc, registration, right) => {
 }
 
 // Text one line at a time: GDS Transport has no usable newline glyph.
-const linesOf = (lines) => lines.flatMap((line) => String(line).split(/\r?\n/))
+const linesOf = (lines) =>
+  lines.flatMap((line) => String(line ?? '').split(/\r?\n/))
 const linesHeight = (doc, lines, width) =>
   linesOf(lines).reduce(
     (height, line) => height + doc.heightOfString(line || ' ', { width }),
@@ -130,6 +131,40 @@ const drawRows = (doc, rows, right) => {
   }
 }
 
+// The bordered "Keep your registration up to date" box under the answers.
+const SERVICE_URL = 'www.register-work-involving-pesticides.gov.uk'
+const KEEP_UP_TO_DATE =
+  'You must keep your registration up to date. If your business changes its name or address, or the types of pesticide activities it carries out, you must return to this service and update your registration details.'
+const BOX_PADDING = 24
+
+const drawKeepUpToDate = (doc, right) => {
+  const width = right - MARGIN - 2 * BOX_PADDING
+  const centred = { width, align: 'center' }
+  const height =
+    doc.font('bold').fontSize(12).heightOfString('Keep', centred) +
+    doc.font('regular').fontSize(10).heightOfString(KEEP_UP_TO_DATE, centred) +
+    doc.font('bold').fontSize(16).heightOfString(SERVICE_URL, centred) +
+    2 * BOX_PADDING +
+    28
+  doc.moveDown(2)
+  if (roomLeft(doc) < height) doc.addPage()
+  const top = doc.y
+  doc
+    .rect(MARGIN, top, right - MARGIN, height)
+    .lineWidth(2)
+    .strokeColor(RULE)
+    .stroke()
+  const x = MARGIN + BOX_PADDING
+  doc.fillColor(TEXT).font('bold').fontSize(12)
+  doc.text('Keep your registration up to date', x, top + BOX_PADDING, centred)
+  doc.moveDown(0.8).font('regular').fontSize(10)
+  doc.text(KEEP_UP_TO_DATE, x, doc.y, centred)
+  doc.moveDown(1).font('bold').fontSize(16)
+  doc.text(SERVICE_URL, x, doc.y, centred)
+  doc.x = MARGIN
+  doc.y = top + height
+}
+
 // The licence footer, without the page background. It sits in the bottom
 // margin, which pdfkit would otherwise treat as the start of a new page.
 const drawFooter = (doc, right) => {
@@ -173,6 +208,7 @@ const drawRegistration = (doc, registration) => {
     drawRows(doc, registration.sellingRows, right)
   }
 
+  drawKeepUpToDate(doc, right)
   drawFooter(doc, right)
 }
 

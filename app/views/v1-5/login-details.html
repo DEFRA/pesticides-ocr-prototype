@@ -1,0 +1,22 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% set pageName = "Update an existing registration" %}
+{% set backLink = basePath + "/register-or-update" %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <h1 class="govuk-heading-l">Update an existing registration</h1>
+    <form method="post" action="{{ basePath }}/login-details" novalidate>
+      {{ govukInput({ id: "login-reference", name: "login-reference", label: { text: "Registration reference number" }, hint: { html: "Enter the reference number you received when you first registered.<br>For example, PPP-123-456" }, classes: "govuk-input--width-10", value: data["login-reference"], errorMessage: { text: errors["login-reference"] } if errors["login-reference"] }) }}
+      {{ govukInput({ id: "login-email", name: "login-email", type: "email", autocomplete: "email", spellcheck: false, label: { text: "Email address" }, hint: { text: "Enter the email address used when the registration was created." }, classes: "govuk-!-width-two-thirds", value: data["login-email"], errorMessage: { text: errors["login-email"] } if errors["login-email"] }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+    <p class="govuk-body"><a class="govuk-link" href="{{ basePath }}/dont-know-registration-reference">I do not know the registration reference number</a></p>
+  </div>
+</div>
+{% endblock %}

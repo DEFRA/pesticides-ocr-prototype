@@ -1,0 +1,32 @@
+{% extends "layouts/main.html" %}
+{% set basePath = "/v1-5" %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% set pageName = "We found an existing registration for this email address" %}
+{% set backLink = basePath + "/verifcation-success" %}
+
+{% block content %}
+{% set referenceInput %}
+  {{ govukInput({ id: "existing-registration-reference", name: "existing-registration-reference", label: { text: "Enter the registration reference number" }, classes: "govuk-input--width-10", value: data["existing-registration-reference"], errorMessage: { text: errors["existing-registration-reference"] } if errors["existing-registration-reference"] }) }}
+{% endset %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    <form method="post" action="{{ basePath }}/register-existing-email" novalidate>
+      {{ govukRadios({
+        name: "existing-registration-choice",
+        fieldset: { legend: { text: "We found an existing registration for this email address", isPageHeading: true, classes: "govuk-fieldset__legend--l" } },
+        errorMessage: { text: errors["existing-registration-choice"] } if errors["existing-registration-choice"],
+        items: [
+          { value: "update", text: "Update an existing registration", checked: checked("existing-registration-choice", "update"), conditional: { html: referenceInput } },
+          { value: "new", text: "Create a new registration with the same email", checked: checked("existing-registration-choice", "new") }
+        ]
+      }) }}
+      {{ govukButton({ text: "Continue" }) }}
+    </form>
+    <p class="govuk-body"><a class="govuk-link" href="{{ basePath }}/dont-know-registration-reference">I do not know the registration reference number</a></p>
+  </div>
+</div>
+{% endblock %}
