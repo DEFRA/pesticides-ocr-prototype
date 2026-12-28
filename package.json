@@ -15,7 +15,7 @@
     "@govuk-prototype-kit/common-templates": "3.0.1",
     "fuse.js": "7.5.0",
     "govuk-frontend": "6.6.0",
-    "govuk-prototype-kit": "14.0.5",
+    "govuk-prototype-kit": "14.0.6",
     "pdfkit": "0.21.0"
   },
   "devDependencies": {
